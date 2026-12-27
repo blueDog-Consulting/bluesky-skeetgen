@@ -197,8 +197,9 @@ class PostFetcher {
     }
 
         createPostElement(post) {
-        const div = document.createElement('div');
-        div.className = 'p-3 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors';
+        const div = document.createElement('button');
+        div.type = 'button';
+        div.className = 'block w-full text-left p-3 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors';
 
         const timestamp = this.formatTimestamp(post.timestamp);
         const truncatedText = post.text.length > 100 ? post.text.substring(0, 100) + '...' : post.text;
@@ -206,24 +207,24 @@ class PostFetcher {
         // Add post type indicators
         let postTypeIndicator = '';
         if (post.isRepost) {
-            postTypeIndicator = '<span class="text-blue-500 text-xs">🔄 Repost</span>';
+            postTypeIndicator = '<span class="text-blue-700 dark:text-blue-400 text-xs">🔄 Repost</span>';
         } else if (post.isReply) {
-            postTypeIndicator = '<span class="text-green-500 text-xs">💬 Reply</span>';
+            postTypeIndicator = '<span class="text-green-700 dark:text-green-400 text-xs">💬 Reply</span>';
         }
 
         div.innerHTML = `
-            <div class="flex items-start justify-between mb-2">
-                <div class="text-sm text-gray-900 dark:text-white flex-1">${window.postGenerator.escapeHtml(truncatedText)}</div>
+            <span class="flex items-start justify-between mb-2">
+                <span class="text-sm text-gray-900 dark:text-white flex-1">${window.postGenerator.escapeHtml(truncatedText)}</span>
                 ${postTypeIndicator}
-            </div>
-            <div class="flex justify-between items-center text-xs text-gray-500 dark:text-gray-400">
+            </span>
+            <span class="flex justify-between items-center text-xs text-gray-600 dark:text-gray-300">
                 <span>${timestamp}</span>
-                <div class="flex space-x-3">
-                    <span>❤️ ${post.likes}</span>
-                    <span>🔄 ${post.reposts}</span>
-                    <span>💬 ${post.replies}</span>
-                </div>
-            </div>
+                <span class="flex space-x-3">
+                    <span><span aria-hidden="true">❤️</span><span class="sr-only">Likes:</span> ${post.likes}</span>
+                    <span><span aria-hidden="true">🔄</span><span class="sr-only">Reposts:</span> ${post.reposts}</span>
+                    <span><span aria-hidden="true">💬</span><span class="sr-only">Replies:</span> ${post.replies}</span>
+                </span>
+            </span>
         `;
 
         div.addEventListener('click', () => {
@@ -405,9 +406,9 @@ class PostFetcher {
 
     showLoading(message) {
         const notification = document.createElement('div');
-        notification.className = 'fixed top-4 right-4 bg-blue-500 text-white px-4 py-2 rounded-md shadow-lg z-50';
+        notification.className = 'fixed top-4 right-4 bg-blue-600 text-white px-4 py-2 rounded-md shadow-lg z-50';
         notification.textContent = message;
-        document.body.appendChild(notification);
+        document.getElementById('status-region').appendChild(notification);
 
         setTimeout(() => {
             if (notification.parentNode) {
@@ -418,9 +419,9 @@ class PostFetcher {
 
     showSuccess(message) {
         const notification = document.createElement('div');
-        notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-md shadow-lg z-50';
+        notification.className = 'fixed top-4 right-4 bg-green-700 text-white px-4 py-2 rounded-md shadow-lg z-50';
         notification.textContent = message;
-        document.body.appendChild(notification);
+        document.getElementById('status-region').appendChild(notification);
 
         setTimeout(() => {
             if (notification.parentNode) {
@@ -431,9 +432,9 @@ class PostFetcher {
 
     showError(message) {
         const notification = document.createElement('div');
-        notification.className = 'fixed top-4 right-4 bg-red-500 text-white px-4 py-2 rounded-md shadow-lg z-50';
+        notification.className = 'fixed top-4 right-4 bg-red-600 text-white px-4 py-2 rounded-md shadow-lg z-50';
         notification.textContent = message;
-        document.body.appendChild(notification);
+        document.getElementById('alert-region').appendChild(notification);
 
         setTimeout(() => {
             if (notification.parentNode) {

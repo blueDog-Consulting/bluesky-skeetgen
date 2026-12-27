@@ -75,7 +75,8 @@ bluesky-skeetgen/
 1. **Cross-browser Testing**
    - Test in Chrome, Firefox, Safari, and Edge
    - Ensure mobile responsiveness
-   - Check accessibility features
+   - Run `node tests/a11y/scan.mjs` (see the comment at the top of the file); CI runs it too
+   - Check keyboard and screen reader use by hand, which the scan only partly covers
 
 2. **Functionality Testing**
    - Test all workflow paths

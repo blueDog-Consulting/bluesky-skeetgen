@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Option to include the post being replied to when loading a reply by URL
 - "Original Post Handle" field for replies and reposts in "Generate New"
 - Unit tests, `AGENTS.md`, and architecture and API docs
+- CI check for WCAG 2.2 A and AA accessibility failures (`tests/a11y/scan.mjs`)
+
+### Accessibility
+- Text, buttons, field borders and focus outlines have more contrast in light and dark themes
+- All form fields have labels; icon-only controls and post metrics have text alternatives
+- Fetched posts can be chosen with the keyboard
+- Success and error messages are announced to screen readers
+- Links in post text are underlined
+- No sideways scrolling on screens 320px wide
 
 ### Security
 - `/api/avatar` only fetches from `https://cdn.bsky.app` instead of any URL

@@ -19,6 +19,8 @@ before touching the Worker.
 ```bash
 npx wrangler dev          # run the Worker and site locally (needed for anything using /api/*)
 node --test tests/*.test.mjs   # unit tests, Node 22+
+npm install --no-save --no-package-lock playwright@1.63.0 @axe-core/playwright@4.14.1
+node tests/a11y/scan.mjs      # WCAG 2.2 check, also run in CI
 npx wrangler deploy       # deploy to production
 ```
 
@@ -33,6 +35,8 @@ Opening a pull request from a branch in this repository publishes that branch to
   inserted with `innerHTML`. Use `PostGenerator.escapeHtml`.
 - **Proxy Bluesky CDN images.** `cdn.bsky.app` sends no CORS headers, so images must go through
   `/api/avatar` (`PostGenerator.proxyImageUrl`) or they cannot be exported.
+- **Keep it accessible.** New controls need a label and keyboard access; add new UI states to
+  `tests/a11y/scan.mjs`. Append messages to `#status-region` or `#alert-region`.
 - **Check the export, not only the preview.** html2canvas does not render everything as the browser does.
   Export in both light and dark themes after any layout or CSS change.
 - **Scripts are classic scripts, not modules.** They share state through `window.app`,

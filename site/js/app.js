@@ -213,14 +213,14 @@ class BlueskyPostGenerator {
 
             // Change color when approaching/exceeding limit
             if (count > maxLength) {
-                counter.classList.add('text-red-500');
-                counter.classList.remove('text-gray-500', 'dark:text-gray-400');
+                counter.classList.add('text-red-600', 'dark:text-red-400');
+                counter.classList.remove('text-gray-500', 'dark:text-gray-400', 'text-yellow-700', 'dark:text-yellow-400');
             } else if (count > maxLength * 0.9) {
-                counter.classList.add('text-yellow-500');
-                counter.classList.remove('text-gray-500', 'dark:text-gray-400', 'text-red-500');
+                counter.classList.add('text-yellow-700', 'dark:text-yellow-400');
+                counter.classList.remove('text-gray-500', 'dark:text-gray-400', 'text-red-600', 'dark:text-red-400');
             } else {
                 counter.classList.add('text-gray-500', 'dark:text-gray-400');
-                counter.classList.remove('text-yellow-500', 'text-red-500');
+                counter.classList.remove('text-yellow-700', 'dark:text-yellow-400', 'text-red-600', 'dark:text-red-400');
             }
         }
     }
@@ -232,13 +232,13 @@ class BlueskyPostGenerator {
         if (imageSection.classList.contains('hidden')) {
             imageSection.classList.remove('hidden');
             addImageBtn.textContent = 'Remove Image';
-            addImageBtn.classList.add('text-red-500', 'hover:text-red-600');
-            addImageBtn.classList.remove('text-blue-500', 'hover:text-blue-600');
+            addImageBtn.classList.add('text-red-600', 'hover:text-red-700', 'dark:text-red-400');
+            addImageBtn.classList.remove('text-blue-700', 'hover:text-blue-800', 'dark:text-blue-400', 'dark:hover:text-blue-300');
         } else {
             imageSection.classList.add('hidden');
             addImageBtn.textContent = 'Add Image';
-            addImageBtn.classList.add('text-blue-500', 'hover:text-blue-600');
-            addImageBtn.classList.remove('text-red-500', 'hover:text-red-600');
+            addImageBtn.classList.add('text-blue-700', 'hover:text-blue-800', 'dark:text-blue-400', 'dark:hover:text-blue-300');
+            addImageBtn.classList.remove('text-red-600', 'hover:text-red-700', 'dark:text-red-400');
 
             // Clear the post image
             const postImagePreview = document.getElementById('post-image-preview');
@@ -315,13 +315,13 @@ class BlueskyPostGenerator {
 
         showNotification(message, type = 'info') {
         const notification = document.createElement('div');
-        const bgColor = type === 'success' ? 'bg-green-500' :
-                        type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+        const bgColor = type === 'success' ? 'bg-green-700' :
+                        type === 'error' ? 'bg-red-600' : 'bg-blue-600';
 
         notification.className = `fixed top-4 right-4 ${bgColor} text-white px-4 py-2 rounded-md shadow-lg z-50 transition-all duration-300 transform translate-x-full`;
         notification.textContent = message;
 
-        document.body.appendChild(notification);
+        document.getElementById(type === 'error' ? 'alert-region' : 'status-region').appendChild(notification);
 
         // Animate in
         setTimeout(() => {
@@ -540,8 +540,8 @@ class BlueskyPostGenerator {
             }
             if (addImageBtn) {
                 addImageBtn.textContent = 'Remove Image';
-                addImageBtn.classList.add('text-red-500', 'hover:text-red-600');
-                addImageBtn.classList.remove('text-blue-500', 'hover:text-blue-600');
+                addImageBtn.classList.add('text-red-600', 'hover:text-red-700', 'dark:text-red-400');
+                addImageBtn.classList.remove('text-blue-700', 'hover:text-blue-800', 'dark:text-blue-400', 'dark:hover:text-blue-300');
             }
         }
     }

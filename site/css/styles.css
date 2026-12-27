@@ -24,7 +24,7 @@
     align-items: center;
     justify-content: center;
     font-size: 20px;
-    color: #657786;
+    color: #566573;
 }
 
 .post-avatar img {
@@ -48,13 +48,13 @@
 
 .post-handle {
     font-size: 14px;
-    color: #657786;
+    color: #566573;
     margin-bottom: 4px;
 }
 
 .post-timestamp {
     font-size: 14px;
-    color: #657786;
+    color: #566573;
 }
 
 .post-content {
@@ -91,7 +91,7 @@
     display: flex;
     gap: 24px;
     font-size: 13px;
-    color: #657786;
+    color: #566573;
 }
 
 .post-metric {
@@ -133,6 +133,30 @@
     border-top-color: #374151;
 }
 
+.dark .post-handle,
+.dark .post-timestamp,
+.dark .post-metrics,
+.dark .repost-header,
+.dark .reply-indicator,
+#post-preview.dark .post-handle,
+#post-preview.dark .post-timestamp,
+#post-preview.dark .post-metrics,
+#post-preview.dark .repost-header,
+#post-preview.dark .reply-indicator {
+    color: #9ca3af;
+}
+
+/* Links are underlined so they do not rely on color alone */
+.post-link {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+.dark .post-link,
+#post-preview.dark .post-link {
+    color: #60a5fa;
+}
+
 /* Light mode styles for preview */
 #post-preview.light .post-display-name {
     color: #14171a;
@@ -144,7 +168,7 @@
 
 #post-preview.light .post-avatar {
     background-color: #e1e8ed;
-    color: #657786;
+    color: #566573;
 }
 
 #post-preview.light .post-image {
@@ -177,7 +201,7 @@
 
 .repost-header {
     font-size: 13px;
-    color: #657786;
+    color: #566573;
     margin-bottom: 8px;
     display: flex;
     align-items: center;
@@ -210,7 +234,7 @@
 
 .reply-indicator {
     font-size: 13px;
-    color: #657786;
+    color: #566573;
     margin-bottom: 8px;
     display: flex;
     align-items: center;
@@ -302,9 +326,19 @@
 /* Focus styles for accessibility */
 input:focus,
 textarea:focus,
-button:focus {
-    outline: 2px solid #1da1f2;
+button:focus,
+a:focus {
+    outline: 2px solid #2563eb;
     outline-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+    input:focus,
+    textarea:focus,
+    button:focus,
+    a:focus {
+        outline-color: #60a5fa;
+    }
 }
 
 /* Loading states */
@@ -365,8 +399,7 @@ button:focus {
     bottom: 8px;
     right: 8px;
     font-size: 10px;
-    color: #657786;
-    opacity: 0.7;
+    color: #566573;
     font-weight: 500;
     pointer-events: none;
     z-index: 10;
@@ -376,16 +409,16 @@ button:focus {
 }
 
 .dark .watermark {
-    color: #8899a6;
+    color: #9ca3af;
     background: rgba(0, 0, 0, 0.8);
 }
 
 #post-preview.light .watermark {
-    color: #657786;
+    color: #566573;
     background: rgba(255, 255, 255, 0.9);
 }
 
 #post-preview.dark .watermark {
-    color: #8899a6;
+    color: #9ca3af;
     background: rgba(0, 0, 0, 0.8);
 }
