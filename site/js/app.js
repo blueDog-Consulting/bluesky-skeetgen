@@ -85,7 +85,8 @@ class BlueskyPostGenerator {
             'likes',
             'replies',
             'post-date',
-            'post-time'
+            'post-time',
+            'original-handle'
         ];
 
         inputs.forEach(id => {
@@ -255,6 +256,11 @@ class BlueskyPostGenerator {
     }
 
     updatePreview() {
+        // The other account's handle only matters for replies and reposts
+        const postType = document.querySelector('input[name="post-type"]:checked')?.value;
+        document.getElementById('original-handle-field')
+            ?.classList.toggle('hidden', postType !== 'reply' && postType !== 'repost');
+
         // This will be called by the post generator module
         if (window.postGenerator) {
             window.postGenerator.generatePreview();
@@ -263,7 +269,12 @@ class BlueskyPostGenerator {
 
     // Utility method to get current form data
     getFormData() {
+        const other = (document.getElementById('original-handle')?.value || '').trim().replace(/^@/, '');
+        const otherHandle = other ? `@${other}` : '';
+
         return {
+            replyToHandle: otherHandle,
+            originalHandle: otherHandle,
             postType: document.querySelector('input[name="post-type"]:checked')?.value || 'post',
             displayName: document.getElementById('display-name')?.value || '',
             handle: document.getElementById('handle')?.value || '',
@@ -488,6 +499,7 @@ class BlueskyPostGenerator {
         const fields = {
             'display-name': 'John Doe',
             'handle': '@johndoe.bsky.social',
+            'original-handle': '',
             'post-content': 'Just testing out this awesome Bluesky post generator! 🚀',
             'reposts': '12',
             'likes': '42',
@@ -540,6 +552,8 @@ class BlueskyPostGenerator {
         if (handleInput) {
             handleInput.value = '';
         }
+
+        window.postFetcher?.setDirectPost(null);
 
         // Reset post URL input
         const postUrlInput = document.getElementById('post-url');

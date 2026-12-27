@@ -195,6 +195,36 @@ async function serveStaticAssets(request, url, corsHeaders) {
   }
 }
 
+// Map a Bluesky profile view to our format
+function toAuthor(author) {
+  return {
+    author: author.displayName || author.handle,
+    handle: author.handle,
+    // Use avatar URL as-is from the Bluesky API
+    avatar: author.avatar || '',
+  };
+}
+
+// Map a Bluesky post view to our format
+function toPost(post) {
+  return {
+    ...toAuthor(post.author),
+    id: post.uri,
+    text: post.record?.text || '',
+    timestamp: post.indexedAt,
+    likes: post.likeCount || 0,
+    reposts: post.repostCount || 0,
+    replies: post.replyCount || 0,
+    images: post.embed?.images?.map(img => img.fullsize) || [],
+    isReply: post.record?.reply !== undefined,
+  };
+}
+
+// Deleted and blocked parents come back without an author or content
+function toParentPost(post) {
+  return post?.author?.handle ? toPost(post) : null;
+}
+
 // Fetch posts by Bluesky handle using public API
 async function fetchPostsByHandle(handle) {
   try {
@@ -223,25 +253,15 @@ async function fetchPostsByHandle(handle) {
 
     // Transform Bluesky posts to our format
     const posts = data.feed.map(item => {
-      const post = item.post;
-      const author = post.author;
-
-      // Use avatar URL as-is from the Bluesky API
-      let avatarUrl = author.avatar || '';
+      const repostedBy = item.reason?.$type === 'app.bsky.feed.defs#reasonRepost'
+        ? item.reason.by
+        : null;
 
       return {
-        id: post.uri,
-        text: post.record?.text || '',
-        author: author.displayName || author.handle,
-        handle: author.handle,
-        timestamp: post.indexedAt,
-        likes: post.likeCount || 0,
-        reposts: post.repostCount || 0,
-        replies: post.replyCount || 0,
-        avatar: avatarUrl,
-        images: post.embed?.images?.map(img => img.fullsize) || [],
-        isRepost: item.reason?.$type === 'app.bsky.feed.defs#reasonRepost',
-        isReply: post.record?.reply !== undefined,
+        ...toPost(item.post),
+        parent: toParentPost(item.reply?.parent),
+        repostedBy: repostedBy ? toAuthor(repostedBy) : null,
+        isRepost: repostedBy !== null,
       };
     });
 
@@ -271,7 +291,7 @@ async function fetchPostByUrl(postUrl) {
     }
 
     // Public Bluesky API endpoint for getting specific post
-    const apiUrl = `https://api.bsky.app/xrpc/app.bsky.feed.getPostThread?uri=at://${handle}/app.bsky.feed.post/${postId}`;
+    const apiUrl = `https://api.bsky.app/xrpc/app.bsky.feed.getPostThread?uri=at://${handle}/app.bsky.feed.post/${postId}&depth=0&parentHeight=1`;
 
     const response = await fetch(apiUrl, {
       headers: {
@@ -290,25 +310,10 @@ async function fetchPostByUrl(postUrl) {
       throw new Error('Post not found');
     }
 
-    const post = data.thread.post;
-    const author = post.author;
-
-    // Use avatar URL as-is from the Bluesky API
-    let avatarUrl = author.avatar || '';
-
     return {
-      id: post.uri,
-      text: post.record?.text || '',
-      author: author.displayName || author.handle,
-      handle: author.handle,
-      timestamp: post.indexedAt,
-      likes: post.likeCount || 0,
-      reposts: post.repostCount || 0,
-      replies: post.replyCount || 0,
-      avatar: avatarUrl,
-      images: post.embed?.images?.map(img => img.fullsize) || [],
+      ...toPost(data.thread.post),
+      parent: toParentPost(data.thread.parent?.post),
       isRepost: false, // Individual posts don't show repost status
-      isReply: post.record?.reply !== undefined,
     };
 
   } catch (error) {

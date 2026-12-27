@@ -190,6 +190,17 @@
     opacity: 0.7;
 }
 
+/* Post being replied to, shown above the reply */
+.parent-post {
+    border-bottom: 1px solid #e1e8ed;
+    margin-bottom: 12px;
+}
+
+.dark .parent-post,
+#post-preview.dark .parent-post {
+    border-bottom-color: #374151;
+}
+
 /* Reply styling */
 .reply-container {
     border-left: 2px solid #1da1f2;

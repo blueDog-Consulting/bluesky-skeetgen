@@ -105,12 +105,10 @@ class PostGenerator {
                     </div>
 
                     <div class="post-header">
-                        <div class="post-avatar">
-                            <span>👤</span>
-                        </div>
+                        ${this.createAvatarHTML(data.originalAvatar)}
                         <div class="post-user-info">
-                            <div class="post-display-name">Original Author</div>
-                            <div class="post-handle">@original.bsky.social</div>
+                            <div class="post-display-name">${this.escapeHtml(data.originalDisplayName || this.stripAt(data.originalHandle) || 'Original Author')}</div>
+                            ${data.originalHandle ? `<div class="post-handle">${this.escapeHtml(data.originalHandle)}</div>` : ''}
                             <div class="post-timestamp">${this.formatTimestamp(date, time)}</div>
                         </div>
                     </div>
@@ -136,16 +134,17 @@ class PostGenerator {
     }
 
     createReplyHTML(data) {
-        const { displayName, handle, avatar, content, postImage, reposts, likes, replies, date, time } = data;
+        const { displayName, handle, avatar, content, postImage, reposts, likes, replies, date, time, replyToHandle, parent } = data;
 
         return `
             <div class="post-container">
+                ${parent ? this.createParentPostHTML(parent) : ''}
                 <div class="reply-container">
                     <div class="reply-indicator">
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
                         </svg>
-                        Replying to @original.bsky.social
+                        Replying to ${replyToHandle ? this.escapeHtml(replyToHandle) : 'a post'}
                     </div>
 
                     <div class="post-header">
@@ -180,18 +179,31 @@ class PostGenerator {
         `;
     }
 
+    createParentPostHTML(parent) {
+        return `
+            <div class="parent-post">
+                <div class="post-header">
+                    ${this.createAvatarHTML(parent.avatar)}
+                    <div class="post-user-info">
+                        <div class="post-display-name">${this.escapeHtml(parent.displayName)}</div>
+                        <div class="post-handle">${this.escapeHtml(parent.handle)}</div>
+                        <div class="post-timestamp">${this.formatTimestamp(parent.date, parent.time)}</div>
+                    </div>
+                </div>
+
+                ${parent.content ? `<div class="post-content">${this.formatContent(parent.content)}</div>` : ''}
+
+                ${parent.postImage ? this.createPostImageHTML(parent.postImage) : ''}
+            </div>
+        `;
+    }
+
     createAvatarHTML(avatarSrc) {
         // Check if avatarSrc is truthy and not empty
         if (avatarSrc && avatarSrc !== '') {
-            // Convert Bluesky CDN URLs to our proxy to avoid CORS issues
-            let proxyUrl = avatarSrc;
-            if (avatarSrc.includes('cdn.bsky.app')) {
-                proxyUrl = `/api/avatar?url=${encodeURIComponent(avatarSrc)}`;
-            }
-
             return `
                 <div class="post-avatar">
-                    <img src="${proxyUrl}" alt="Avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <img src="${this.escapeHtml(this.proxyImageUrl(avatarSrc))}" alt="Avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                     <span style="display: none;">👤</span>
                 </div>
             `;
@@ -207,9 +219,18 @@ class PostGenerator {
     createPostImageHTML(imageSrc) {
         return `
             <div class="post-image">
-                <img src="${imageSrc}" alt="Post image" onerror="this.parentElement.style.display='none';">
+                <img src="${this.escapeHtml(this.proxyImageUrl(imageSrc))}" alt="Post image" onerror="this.parentElement.style.display='none';">
             </div>
         `;
+    }
+
+    // Bluesky's CDN sends no CORS headers, so html2canvas needs these served from our origin
+    proxyImageUrl(src) {
+        return src.startsWith('https://cdn.bsky.app/') ? `/api/avatar?url=${encodeURIComponent(src)}` : src;
+    }
+
+    stripAt(handle) {
+        return handle ? handle.replace(/^@/, '') : '';
     }
 
     createMetricHTML(type, count) {
@@ -236,7 +257,7 @@ class PostGenerator {
     formatContent(content) {
         // Convert URLs to clickable links
         const urlRegex = /(https?:\/\/[^\s]+)/g;
-        const formattedContent = content.replace(urlRegex, '<a href="$1" target="_blank" class="text-blue-500 hover:underline">$1</a>');
+        const formattedContent = this.escapeHtml(content).replace(urlRegex, '<a href="$1" target="_blank" class="text-blue-500 hover:underline">$1</a>');
 
         // Convert line breaks to <br> tags
         return formattedContent.replace(/\n/g, '<br>');
@@ -270,9 +291,9 @@ class PostGenerator {
     }
 
     escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        // Quotes are escaped too because values are also used inside attributes
+        const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+        return String(text).replace(/[&<>"']/g, char => entities[char]);
     }
 }
 
