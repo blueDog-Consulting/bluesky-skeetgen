@@ -43,8 +43,6 @@ Opening a pull request from a branch in this repository publishes that branch to
 
 ## Known issues
 
-- In "Generate New", one click on Export downloads two files: `app.js` and `export-handler.js`
-  both listen on `#export-btn`.
 - The export background and `<html>` theme read the "Generate New" theme radio even in the
   existing-post workflow.
 - Exported PNGs can have an uneven blank margin on the right and bottom.

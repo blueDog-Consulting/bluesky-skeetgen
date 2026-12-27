@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Post text, names and image URLs are escaped before rendering
 - Post images from Bluesky are proxied so they can be exported
 - Fetched post dates and times both use local time
+- One click on Export in "Generate New" downloads one file instead of two
 
 ## [1.2.1] - 2025-07-30
 
