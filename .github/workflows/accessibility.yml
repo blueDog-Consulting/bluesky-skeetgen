@@ -1,0 +1,32 @@
+name: Accessibility (WCAG 2.2)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  axe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install scanner
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0 @axe-core/playwright@4.14.1
+          npx playwright install --with-deps chromium
+
+      - name: Scan for WCAG 2.2 A and AA failures
+        run: node tests/a11y/scan.mjs
