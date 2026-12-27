@@ -36,7 +36,7 @@ Use it at https://skeetgen.bluedog.dev
 | 📱 Mobile Responsive | ✅ Complete | Works on all devices |
 | 🚀 Cloudflare Deployment | ✅ Complete | One-click deployment |
 | 📊 Real Engagement Data | ✅ Complete | Uses actual Bluesky metrics |
-| 🎯 WCAG Compliant | ✅ Complete | Accessibility standards |
+| 💬 Reply Context | ✅ Complete | Show the post being replied to |
 | 🎲 Smart Randomization | ✅ Complete | Realistic engagement metrics generation |
 
 ## Features
@@ -46,16 +46,17 @@ Use it at https://skeetgen.bluedog.dev
 #### **🎨 Generate New Post Image**
 - **User Profile**: Customize display name, handle, and avatar
 - **Post Content**: Add text content with character counter (300 char limit)
-- **Images**: Upload custom images for both avatars and post content
-- **Post Types**: Support for regular posts, reposts, and replies
+- **Images**: Upload custom images for both avatars and post content (under 5MB; avatars at least 100×100)
+- **Post Types**: Regular posts, reposts, and replies, with the original account's handle
 - **Engagement Metrics**: Set custom repost, like, and reply counts with randomization
-- **Timestamps**: Customize date and time with smart formatting
+- **Timestamps**: Customize date and time
 - **Theme Export**: Choose light or dark mode for the exported image
 
 #### **📱 Create from Existing Post**
 - **Social Handle Input**: Enter Bluesky handles to fetch real posts via Bluesky API
 - **Post Selection**: Browse and select from fetched posts with pagination
 - **Direct URL Support**: Paste specific post URLs for instant loading
+- **Replies in Context**: For a reply loaded by URL, include the post it replies to in the image
 - **Real Data**: Uses actual Bluesky posts with real engagement metrics
 - **Theme Export**: Choose light or dark mode for the exported image
 
@@ -71,9 +72,9 @@ Use it at https://skeetgen.bluedog.dev
 - Light and dark mode export themes
 
 ### 🚀 **Technical Features**
-- **Fast**: Client-side generation with no server required
+- **Fast**: Images are generated in the browser; a Cloudflare Worker fetches real posts
 - **Responsive**: Mobile-first design
-- **Accessible**: WCAG compliant with keyboard navigation
+- **Accessible**: Standard form controls with keyboard navigation
 - **Lightweight**: Minimal dependencies
 - **Smart Randomization**: Realistic engagement metrics generation
 - **Real Bluesky API**: Live post fetching from actual Bluesky accounts
@@ -89,15 +90,13 @@ Use it at https://skeetgen.bluedog.dev
    cd bluesky-skeetgen
    ```
 
-2. **Open in browser**
+2. **Run it**
    ```bash
-   # Using Python (if installed)
+   # Full app, including fetching real posts
+   npx wrangler dev
+
+   # Static only: "Generate New" works, "Create from Existing Post" does not
    python -m http.server 8000 --directory site
-
-   # Using Node.js (if installed)
-   npx serve site
-
-   # Or simply open site/index.html in your browser
    ```
 
 3. **Choose your workflow**:
@@ -105,8 +104,6 @@ Use it at https://skeetgen.bluedog.dev
    - **📱 Create from Existing Post**: Generate images from real Bluesky posts
 
 4. **Export your images** in light or dark mode!
-
-**Note**: For full Bluesky API integration, deploy to Cloudflare Workers using `npx wrangler deploy`
 
 ### Deployment
 
@@ -155,6 +152,7 @@ Use it at https://skeetgen.bluedog.dev
 2. **Set User Profile**
    - **Display Name**: Your name as it appears
    - **Handle**: Your Bluesky handle (e.g., @username.bsky.social)
+   - **Original Post Handle**: For replies and reposts, the other account
    - **Avatar**: Upload a custom image or use default
 
 3. **Add Content**
@@ -171,13 +169,13 @@ Use it at https://skeetgen.bluedog.dev
 5. **Set Timestamp**
    - **Date**: When the post was made
    - **Time**: Time of posting
-   - Smart formatting (e.g., "2h", "3d", "Jan 15")
+   - Shown as e.g. "24 December 2026 at 4:39 PM"
 
 6. **Export**
    - Choose **Light Mode** or **Dark Mode**
    - Click "Export as PNG" to download
    - Image includes all styling and content
-   - Automatic filename generation with your handle/display name
+   - Automatic filename generation with your display name
 
 ### 📱 Create from Existing Post
 
@@ -191,6 +189,7 @@ Use it at https://skeetgen.bluedog.dev
    - Posts show real engagement metrics and content
    - Click on any post to select it
    - Preview updates automatically with real data
+   - For a reply loaded by URL, **Include the post being replied to** is checked by default; uncheck it to show only the reply
 
 3. **Export**
    - Choose **Light Mode** or **Dark Mode**
@@ -228,6 +227,9 @@ bluesky-skeetgen/
 │   │   ├── export-handler.js       # PNG export functionality
 │   │   └── post-fetcher.js         # Bluesky API integration & post selection
 │   └── assets/                     # Images and assets
+├── tests/                          # Unit tests (node --test tests/*.test.mjs)
+├── docs/                           # Architecture and API reference
+├── AGENTS.md                       # Guidance for coding agents
 ├── api-worker.js                   # Cloudflare Worker (serves static assets + API)
 ├── wrangler.toml                   # Cloudflare Workers config
 ├── DEPLOYMENT.md                   # Deployment guide
@@ -241,20 +243,12 @@ bluesky-skeetgen/
 - **Vanilla JavaScript**: No build process required
 - **[Cloudflare Workers](https://workers.cloudflare.com/)**: For API integration and static asset serving
 
-### Performance
-
-- **Bundle Size**: < 50KB (minified)
-- **Load Time**: < 1 second
-- **Export Time**: 2-5 seconds depending on content
-- **API Response**: < 500ms for Bluesky API calls (via [api.bsky.app](https://api.bsky.app))
-- **Edge Computing**: Global CDN for fast worldwide access (if using Cloudflare - YMMV with other providers)
-
 ### Analytics & Privacy
 
 - **Google Analytics**: Optional GA4 integration via client-side API configuration
 - **Privacy-First**: No tracking by default, analytics only when environment variable is set
 - **Open Source**: All tracking code is visible in HTML, environment variable keeps ID private
-- **GDPR Compliant**: Analytics can be disabled by not setting the environment variable
+- **Opt-in**: Analytics stay disabled unless the environment variable is set
 
 ## Contributing
 
@@ -265,7 +259,7 @@ I welcome contributions! Here's how to get started:
 1. [Fork](https://github.com/blueDog-Consulting/bluesky-skeetgen/fork) the repository
 2. Create a feature branch: `git checkout -b feature/amazing-feature`
 3. Make your changes
-4. Test thoroughly
+4. Run `node --test tests/*.test.mjs` and test in a browser
 5. Commit: `git commit -m 'Add amazing feature'`
 6. Push: `git push`
 7. Open a Pull Request
