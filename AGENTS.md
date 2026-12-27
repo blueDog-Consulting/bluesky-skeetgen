@@ -48,7 +48,6 @@ Opening a pull request from a branch in this repository publishes that branch to
 - Exported PNGs can have an uneven blank margin on the right and bottom.
 - `serveStaticAssets` uses `env` without receiving it, so paths with no matching asset return 404
   instead of `index.html`.
-- `/api/avatar` fetches any URL it is given (an open proxy).
 - `resetCreateFromExistingForm` looks up `existing-handle` and `post-list`; the real ids are
   `social-handle` and `posts-list`.
 - `site/test.html` is a manual page with its own copy of the renderer. It does not test the app's code.

@@ -297,7 +297,7 @@ localStorage.setItem('debug', 'true');
 ## Security Considerations
 
 - **One Worker**: Proxies Bluesky requests and images; image generation happens in the browser
-- **Image proxy**: `/api/avatar` currently fetches any URL; restrict it if that matters to you
+- **Image proxy**: `/api/avatar` only fetches images from `https://cdn.bsky.app`
 - **Analytics**: Off unless `GOOGLE_ANALYTICS_ID` is set
 - **HTTPS only**: Modern browsers require secure connections
 

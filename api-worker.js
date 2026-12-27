@@ -97,8 +97,16 @@ async function handleApiRoutes(request, url, corsHeaders, env) {
       });
     }
 
+    if (!isBlueskyImageUrl(avatarUrl)) {
+      return new Response(JSON.stringify({ error: 'Only Bluesky CDN images can be proxied' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     try {
-      const response = await fetch(avatarUrl);
+      // A redirect could lead off the CDN, so it is not followed
+      const response = await fetch(avatarUrl, { redirect: 'manual' });
       if (!response.ok) {
         throw new Error(`Failed to fetch avatar: ${response.status}`);
       }
@@ -132,6 +140,15 @@ async function handleApiRoutes(request, url, corsHeaders, env) {
     status: 404,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
+}
+
+// The proxy is only for Bluesky's image CDN, so it cannot be used to fetch other sites
+function isBlueskyImageUrl(value) {
+  try {
+    return new URL(value).origin === 'https://cdn.bsky.app';
+  } catch {
+    return false;
+  }
 }
 
 // Serve static assets

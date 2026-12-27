@@ -7,7 +7,7 @@ Bluesky data comes from `https://api.bsky.app` without authentication.
 |-------|-----------|---------|
 | `/api/posts` | `handle` | `{ posts, count }`: up to 20 items from the author's feed |
 | `/api/post` | `url` (`https://bsky.app/profile/<handle>/post/<id>`) | One post |
-| `/api/avatar` | `url` | The image bytes; used for avatars and post images |
+| `/api/avatar` | `url` (`https://cdn.bsky.app/...` only, otherwise 403) | The image bytes; used for avatars and post images |
 | `/api/ga-config` | | `{ enabled, id }` from `GOOGLE_ANALYTICS_ID` |
 | `/api/health` | | `{ status, timestamp }` |
 

@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Original Post Handle" field for replies and reposts in "Generate New"
 - Unit tests, `AGENTS.md`, and architecture and API docs
 
+### Security
+- `/api/avatar` only fetches from `https://cdn.bsky.app` instead of any URL
+
 ### Fixed
 - Replies show the real handle instead of `@original.bsky.social`
 - Reposts name the original author instead of a placeholder

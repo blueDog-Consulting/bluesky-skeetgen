@@ -58,3 +58,42 @@ test('feed replies carry the parent handle and reposts carry the reposter', asyn
     assert.equal(data.posts[0].parent.handle, 'jer.test');
     assert.equal(data.posts[1].repostedBy.handle, 'bot.test');
 });
+
+async function proxy(target, upstream) {
+    const calls = [];
+    globalThis.fetch = async (url, init) => {
+        calls.push({ url: String(url), init });
+        return upstream?.() ?? new Response('img', { headers: { 'Content-Type': 'image/webp' } });
+    };
+    const response = await worker.fetch(new Request(`https://x.test/api/avatar?url=${encodeURIComponent(target)}`), {}, {});
+    return { status: response.status, calls };
+}
+
+test('image proxy serves the Bluesky CDN', async () => {
+    const { status, calls } = await proxy('https://cdn.bsky.app/img/avatar/plain/a/b');
+    assert.equal(status, 200);
+    assert.equal(calls.length, 1);
+});
+
+test('image proxy refuses anything else without fetching it', async () => {
+    for (const target of [
+        'https://example.com/a.png',
+        'http://cdn.bsky.app/img/a',
+        'https://cdn.bsky.app.example.com/a',
+        'https://example.com/?u=cdn.bsky.app',
+        'https://cdn.bsky.app@example.com/a',
+        'https://cdn.bsky.app:8443/a',
+        'not a url',
+    ]) {
+        const { status, calls } = await proxy(target);
+        assert.equal(status, 403, target);
+        assert.equal(calls.length, 0, target);
+    }
+});
+
+test('image proxy does not follow redirects', async () => {
+    const { status, calls } = await proxy('https://cdn.bsky.app/img/a', () =>
+        new Response(null, { status: 302, headers: { Location: 'https://example.com/' } }));
+    assert.equal(calls[0].init?.redirect, 'manual');
+    assert.equal(status, 500);
+});
