@@ -5,7 +5,7 @@ Thank you for your interest in contributing to the Bluesky Post Image Generator!
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js (v16 or higher)
+- Node.js (v22 or higher)
 - Git
 - A modern web browser
 - Basic knowledge of JavaScript, HTML, and CSS
@@ -18,15 +18,9 @@ Thank you for your interest in contributing to the Bluesky Post Image Generator!
    cd bluesky-skeetgen
    ```
 
-2. **Open in browser**
+2. **Run it**
    ```bash
-   # Using Python (if installed)
-   python -m http.server 8000 --directory site
-
-   # Using Node.js (if installed)
-   npx serve site
-
-   # Or simply open site/index.html in your browser
+   npx wrangler dev
    ```
 
 3. **Start developing!**
@@ -52,6 +46,9 @@ bluesky-skeetgen/
 ├── wrangler.toml                   # Cloudflare Workers config
 ├── DEPLOYMENT.md                   # Deployment guide
 ├── CONTRIBUTING.md                 # This file
+├── AGENTS.md                       # Guidance for coding agents
+├── docs/                           # Architecture and API reference
+├── tests/                          # Unit tests
 ├── CHANGELOG.md                    # Version history
 └── README.md                       # Project documentation
 ```
@@ -262,9 +259,10 @@ Any other relevant information
 
 ### Cloudflare Workers Testing
 
-1. **Deploy to test environment**
+1. **Run unit tests and a local Worker**
    ```bash
-   npx wrangler deploy --env test
+   node --test tests/*.test.mjs
+   npx wrangler dev
    ```
 
 2. **Test API endpoints**

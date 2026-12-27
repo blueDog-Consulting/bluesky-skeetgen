@@ -166,7 +166,9 @@ According to [Cloudflare's migration guide](https://developers.cloudflare.com/wo
 
 ## Environment Variables
 
-No environment variables are required for this static site.
+No environment variables are required. `GOOGLE_ANALYTICS_ID` is optional.
+
+Only the Cloudflare Workers deployment provides `/api/*`. On static hosts, "Create from Existing Post" does not work.
 
 ## Custom Domain
 
@@ -294,9 +296,9 @@ localStorage.setItem('debug', 'true');
 
 ## Security Considerations
 
-- **No server-side code**: Reduces attack surface
-- **Client-side only**: All processing happens in browser
-- **No data collection**: Privacy-focused by design
+- **One Worker**: Proxies Bluesky requests and images; image generation happens in the browser
+- **Image proxy**: `/api/avatar` only fetches images from `https://cdn.bsky.app`
+- **Analytics**: Off unless `GOOGLE_ANALYTICS_ID` is set
 - **HTTPS only**: Modern browsers require secure connections
 
 ## Backup Strategy

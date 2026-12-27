@@ -5,6 +5,24 @@ All notable changes to the Bluesky Post Image Generator project will be document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Option to include the post being replied to when loading a reply by URL
+- "Original Post Handle" field for replies and reposts in "Generate New"
+- Unit tests, `AGENTS.md`, and architecture and API docs
+
+### Security
+- `/api/avatar` only fetches from `https://cdn.bsky.app` instead of any URL
+
+### Fixed
+- Replies show the real handle instead of `@original.bsky.social`
+- Reposts name the original author instead of a placeholder
+- Post text, names and image URLs are escaped before rendering
+- Post images from Bluesky are proxied so they can be exported
+- Fetched post dates and times both use local time
+- One click on Export in "Generate New" downloads one file instead of two
+
 ## [1.2.1] - 2025-07-30
 
 ### Enhanced

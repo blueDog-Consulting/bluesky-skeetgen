@@ -33,6 +33,15 @@ class PostFetcher {
             });
         }
 
+        const includeParent = document.getElementById('include-parent');
+        if (includeParent) {
+            includeParent.addEventListener('change', () => {
+                if (this.directPost) {
+                    this.populateExistingPostPreview(this.directPost);
+                }
+            });
+        }
+
         if (prevPageBtn) {
             prevPageBtn.addEventListener('click', () => {
                 this.previousPage();
@@ -204,7 +213,7 @@ class PostFetcher {
 
         div.innerHTML = `
             <div class="flex items-start justify-between mb-2">
-                <div class="text-sm text-gray-900 dark:text-white flex-1">${truncatedText}</div>
+                <div class="text-sm text-gray-900 dark:text-white flex-1">${window.postGenerator.escapeHtml(truncatedText)}</div>
                 ${postTypeIndicator}
             </div>
             <div class="flex justify-between items-center text-xs text-gray-500 dark:text-gray-400">
@@ -227,6 +236,7 @@ class PostFetcher {
     selectPost(post) {
         // For the existing post workflow, we need to populate the preview directly
         // since we don't have form fields in that section
+        this.setDirectPost(null);
         this.populateExistingPostPreview(post);
 
         // Show the export section
@@ -238,21 +248,67 @@ class PostFetcher {
         this.showSuccess('Post selected! You can now export the image.');
     }
 
-                populateExistingPostPreview(post) {
-        // Create a data object for the existing post
+    // Convert an API post into the data the post generator renders
+    toPostData(post, { includeParent = false } = {}) {
+        // A repost shows the reposter on top and the original author inside
+        const shown = post.repostedBy || post;
+
         const postData = {
             postType: post.isRepost ? 'repost' : post.isReply ? 'reply' : 'post',
-            displayName: post.author || 'Unknown User',
-            handle: `@${post.handle || 'unknown.bsky.social'}`,
-            avatar: post.avatar || null, // Use null instead of empty string to trigger fallback
-            content: post.text || '',
-            postImage: post.images && post.images.length > 0 ? post.images[0] : '',
+            ...this.toCardData(post),
+            displayName: shown.author || 'Unknown User',
+            handle: `@${shown.handle || 'unknown.bsky.social'}`,
+            avatar: shown.avatar || null, // Use null instead of empty string to trigger fallback
             reposts: post.reposts || 0,
             likes: post.likes || 0,
             replies: post.replies || 0,
-            date: new Date(post.timestamp || Date.now()).toISOString().split('T')[0],
-            time: new Date(post.timestamp || Date.now()).toTimeString().split(' ')[0]
+            replyToHandle: post.parent ? `@${post.parent.handle}` : '',
+            parent: includeParent && post.parent ? this.toCardData(post.parent) : null
         };
+
+        if (post.isRepost) {
+            postData.originalDisplayName = post.author;
+            postData.originalHandle = `@${post.handle}`;
+            postData.originalAvatar = post.avatar || null;
+        }
+
+        return postData;
+    }
+
+    // Author, text, first image and local date/time of one post
+    toCardData(post) {
+        const posted = new Date(post.timestamp || Date.now());
+        const pad = n => String(n).padStart(2, '0');
+
+        return {
+            displayName: post.author || 'Unknown User',
+            handle: `@${post.handle || 'unknown.bsky.social'}`,
+            avatar: post.avatar || null,
+            content: post.text || '',
+            postImage: post.images?.[0] || '',
+            date: `${posted.getFullYear()}-${pad(posted.getMonth() + 1)}-${pad(posted.getDate())}`,
+            time: posted.toTimeString().split(' ')[0]
+        };
+    }
+
+    // Offer the parent-post option only for a reply loaded from a direct URL
+    setDirectPost(post) {
+        this.directPost = post;
+        const option = document.getElementById('include-parent-option');
+        if (!option) return;
+
+        option.classList.toggle('hidden', !post?.isReply);
+        const checkbox = document.getElementById('include-parent');
+        checkbox.disabled = !post?.parent;
+        checkbox.checked = Boolean(post?.parent);
+        document.getElementById('include-parent-unavailable')
+            .classList.toggle('hidden', Boolean(post?.parent));
+    }
+
+    populateExistingPostPreview(post) {
+        const includeParent = post === this.directPost &&
+            Boolean(document.getElementById('include-parent')?.checked);
+        const postData = this.toPostData(post, { includeParent });
 
         // Store the current post data for theme updates
         this.currentPostData = postData;
@@ -301,6 +357,7 @@ class PostFetcher {
                 }
 
                 // Populate the preview with the fetched post
+                this.setDirectPost(data);
                 this.populateExistingPostPreview(data);
 
                 // Show the export section

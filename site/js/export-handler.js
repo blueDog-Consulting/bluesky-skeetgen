@@ -1,29 +1,14 @@
 // Export handler module for generating PNG images
+// The export buttons are wired up in app.js
 class ExportHandler {
-    constructor() {
-        this.init();
-    }
-
-    init() {
-        this.setupExportButton();
-    }
-
-    setupExportButton() {
-        const exportBtn = document.getElementById('export-btn');
-        if (exportBtn) {
-            exportBtn.addEventListener('click', () => {
-                this.exportAsPNG();
-            });
-        }
-    }
-
     async exportAsPNG() {
         const exportBtn = document.getElementById('export-btn');
         const exportExistingBtn = document.getElementById('export-existing-btn');
         const previewContainer = document.getElementById('post-preview');
 
-        // Determine which button was clicked
-        const isExistingPost = exportExistingBtn && exportExistingBtn.disabled === false;
+        // Show progress on the button of the visible workflow
+        const existingSection = document.getElementById('create-from-existing-section');
+        const isExistingPost = existingSection && !existingSection.classList.contains('hidden');
         const activeBtn = isExistingPost ? exportExistingBtn : exportBtn;
 
         if (!previewContainer || !activeBtn) return;
